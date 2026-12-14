@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and fill in (terraform.tfvars is git-ignored)
+dockerhub_username = "your-dockerhub-username"
+ssh_allowed_cidr   = "203.0.113.10/32" # your public IP + /32, e.g. from https://checkip.amazonaws.com
+
+# Optional overrides (defaults in variables.tf)
+# region         = "eu-north-1"
+# instance_type  = "t3.micro"
+# ubuntu_version = "26.04"
+# key_name       = "dtist-cicd-web"

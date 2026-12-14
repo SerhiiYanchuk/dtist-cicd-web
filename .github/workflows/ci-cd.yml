@@ -3,8 +3,17 @@ name: CI/CD
 on:
   push:
     branches: [main]
+    # Infrastructure and docs changes do not require a new image
+    paths-ignore:
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
+      - '**.md'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
+      - '**.md'
   workflow_dispatch:
 
 env:

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# First-boot setup, executed by cloud-init as root.
+# Same steps as scripts/vm-setup.sh from Lab 1. Log: /var/log/cloud-init-output.log
+set -euo pipefail
+
+IMAGE="${image}"
+APP_NAME="${app_name}"
+
+echo "==> 1. Installing Docker"
+curl -fsSL https://get.docker.com | sh
+usermod -aG docker ubuntu
+systemctl enable --now docker
+docker --version
+
+echo "==> 2. Starting app container ($IMAGE) on port 80"
+docker run -d \
+  --name "$APP_NAME" \
+  --restart always \
+  -p 80:80 \
+  "$IMAGE"
+
+echo "==> 3. Starting watchtower (checks for new images every 30 s)"
+# DOCKER_API_VERSION is required because newer Docker Engine (29+) rejects
+# the old API version watchtower was built with.
+docker run -d \
+  --name watchtower \
+  --restart always \
+  -e DOCKER_API_VERSION=1.44 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  containrrr/watchtower \
+  --interval 30 --cleanup "$APP_NAME"
+
+echo "==> Done"
+docker ps

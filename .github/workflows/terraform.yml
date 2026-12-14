@@ -1,0 +1,119 @@
+name: Terraform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Terraform action'
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
+
+# Never run two Terraform jobs against the same state at once
+concurrency:
+  group: terraform
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  TF_VAR_dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
+  TF_VAR_ssh_allowed_cidr: ${{ vars.SSH_ALLOWED_CIDR }}
+  TF_IN_AUTOMATION: 'true'
+
+defaults:
+  run:
+    working-directory: terraform
+
+jobs:
+  plan-apply:
+    name: Plan & apply
+    if: github.event_name != 'workflow_dispatch' || inputs.action != 'destroy'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false # keep real exit codes for -detailed-exitcode
+
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      - name: Init
+        run: terraform init -input=false -backend-config=backend.hcl
+
+      - name: Validate
+        run: terraform validate
+
+      # Exit codes: 0 = no changes, 1 = error, 2 = changes present
+      - name: Plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -detailed-exitcode -out=tfplan
+          code=$?
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" -ne 1 ]
+
+      # Apply only when there are changes, and only on push to main or a manual "apply"
+      - name: Apply
+        if: >-
+          steps.plan.outputs.exitcode == '2' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+           (github.event_name == 'workflow_dispatch' && inputs.action == 'apply'))
+        run: terraform apply -input=false tfplan
+
+      - name: Summary
+        if: always() && steps.plan.outputs.exitcode != ''
+        env:
+          PLAN_EXIT: ${{ steps.plan.outputs.exitcode }}
+          APPLIED: ${{ steps.plan.outputs.exitcode == '2' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.action == 'apply')) }}
+        run: |
+          {
+            echo "## Terraform"
+            if [ "$PLAN_EXIT" = "0" ]; then
+              echo "No changes: infrastructure matches the configuration, apply skipped."
+            elif [ "$APPLIED" = "true" ]; then
+              echo "Changes applied."
+            else
+              echo "Changes planned but not applied (plan only for this event)."
+            fi
+            echo '```'
+            terraform output -no-color || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy:
+    name: Destroy
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Init
+        run: terraform init -input=false -backend-config=backend.hcl
+
+      - name: Destroy
+        run: terraform destroy -input=false -auto-approve

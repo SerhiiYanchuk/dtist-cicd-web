@@ -2,3 +2,12 @@ node_modules/
 *.pem
 *.ppk
 .env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+tfplan
+crash.log
