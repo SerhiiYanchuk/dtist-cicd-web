@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>КП1 — CI/CD у хмарі</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="badge" id="version">Версія: v1</p>
+    <h1>Комп'ютерний практикум №1</h1>
+    <p class="subtitle">CI/CD. Хмарні обчислення</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Як це працює</h2>
+      <ol class="pipeline">
+        <li><strong>git push</strong> у гілку <code>main</code></li>
+        <li><strong>GitHub Actions</strong>: лінтинг, збирання Docker-образу</li>
+        <li><strong>Docker Hub</strong>: публікація образу з тегом <code>latest</code></li>
+        <li><strong>Watchtower</strong> на AWS EC2 підтягує новий образ</li>
+        <li>Оновлений сайт доступний на порту <strong>80</strong></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Стек</h2>
+      <ul class="tags">
+        <li>HTML + CSS</li>
+        <li>nginx</li>
+        <li>Docker</li>
+        <li>GitHub Actions</li>
+        <li>Docker Hub</li>
+        <li>AWS EC2</li>
+        <li>Watchtower</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Виконав: Янчук Сергій Миколайович ІТ-61ф &middot; НТУУ «КПІ ім. Ігоря Сікорського» &middot; 2026</p>
+  </footer>
+</body>
+</html>

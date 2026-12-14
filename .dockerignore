@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+node_modules
+scripts
+README.md
+package.json
+package-lock.json
+.htmlhintrc
+.stylelintrc.json
+*.pem

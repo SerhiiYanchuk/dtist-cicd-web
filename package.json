@@ -1,0 +1,16 @@
+{
+  "name": "dtist-cicd-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development Trends in Information Systems and Technologies, lab 1: CI/CD + cloud computing (static site in nginx)",
+  "scripts": {
+    "lint:html": "htmlhint \"app/**/*.html\"",
+    "lint:css": "stylelint \"app/**/*.css\"",
+    "lint": "npm run lint:html && npm run lint:css"
+  },
+  "devDependencies": {
+    "htmlhint": "^1.1.4",
+    "stylelint": "^16.10.0",
+    "stylelint-config-standard": "^36.0.1"
+  }
+}
